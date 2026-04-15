@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Diário da princesa Luísa</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink-soft: #ffdef2;
+            --pink-strong: #ff4d94;
+            --pink-medium: #ff85a1;
+            --white: #ffffff;
+            --shadow: rgba(255, 77, 148, 0.3);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background: linear-gradient(135deg, var(--pink-soft), var(--white), var(--pink-soft));
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            font-family: 'Montserrat', sans-serif;
+            margin: 0; display: flex; flex-direction: column;
+            align-items: center; height: 100vh; overflow: hidden; position: relative;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container-main {
+            flex: 1; display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            width: 100%; z-index: 10; padding: 15px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(15px);
+            width: 100%; max-width: 420px;
+            padding: 35px 25px; border-radius: 60px;
+            border: 4px solid var(--pink-medium);
+            box-shadow: 0 25px 50px var(--shadow);
+            text-align: center; position: relative;
+        }
+
+        #saudacao {
+            font-weight: 800;
+            color: var(--pink-medium);
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        #laco-container {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 10px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        #laco-btn {
+            font-size: 50px;
+            display: inline-block;
+            transition: transform 0.1s ease-out;
+        }
+
+        #love-counter {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--pink-strong);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        h1 { color: var(--pink-strong); font-size: 2.4rem; margin: 10px 0; font-weight: 800; letter-spacing: -1px; }
+        p { color: #d15d86; font-size: 1.3rem; font-weight: 600; margin-bottom: 25px; line-height: 1.4; }
+
+        .vibe-selector { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; }
+        .vibe-btn {
+            background: var(--white); border: 2px solid var(--pink-soft);
+            border-radius: 18px; padding: 10px 15px; cursor: pointer;
+            font-size: 1.4rem; transition: 0.3s;
+        }
+
+        textarea {
+            width: 100%; height: 150px; border: 3px solid var(--pink-soft);
+            border-radius: 30px; padding: 20px; font-size: 1.2rem; font-weight: 500;
+            outline: none; background: #fff; color: #a63d60;
+        }
+
+        button#main-send {
+            background: linear-gradient(45deg, var(--pink-medium), var(--pink-strong));
+            color: white; border: none; padding: 22px;
+            border-radius: 40px; font-size: 1.4rem; font-weight: 800;
+            cursor: pointer; margin-top: 25px; width: 100%;
+            box-shadow: 0 10px 20px var(--shadow);
+            text-transform: uppercase;
+        }
+
+        /* CONFIGURAÇÃO DA PRINCESA VISÍVEL E "FANTASMA" */
+        .princesa-flutuante {
+            position: fixed; 
+            bottom: 0; 
+            right: 0; 
+            width: 150px; 
+            height: 150px;
+            z-index: 99; /* Fica por cima visualmente */
+            display: flex;
+            justify-content: flex-end;
+            align-items: flex-end;
+            pointer-events: none; /* Mas o clique atravessa ela */
+        }
+
+        #luisa-img { 
+            position: relative;
+            width: 205%; 
+            height: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.2)); 
+            pointer-events: none; /* Garante que a imagem não bloqueie cliques */
+            
+            /* Suas edições de posição mantidas */
+            bottom: -100px; 
+            left: -190px; 
+        }
+
+        .elemento-fofo {
+            position: absolute;
+            top: -50px;
+            font-size: 24px;
+            z-index: 1;
+            pointer-events: none;
+            animation: cairFofo linear forwards;
+        }
+
+        @keyframes cairFofo {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+    </style>
+</head>
+<body onmousemove="trail(event)" ontouchmove="trail(event)">
+
+    <div class="container-main">
+        <div class="card">
+            <span id="saudacao">...</span>
+            <div id="laco-container" onmousedown="startLove()" onmouseup="stopLove()" ontouchstart="startLove()" ontouchend="stopLove()">
+                <div id="love-counter">O Caetano te ama 0%</div>
+                <span id="laco-btn">🎀</span>
+            </div>
+
+            <h1>Oi, meu amorzinho</h1>
+            <p>Como a Princesinha Luisinha está se sentindo hoje?</p>
+            
+            <div class="vibe-selector">
+                <button class="vibe-btn" onclick="playVibe('calm')">☁️</button>
+                <button class="vibe-btn" onclick="playVibe('happy')">✨</button>
+                <button class="vibe-btn" onclick="playVibe('love')">💖</button>
+            </div>
+
+            <textarea id="resposta" placeholder="Escreva aqui para o seu amor..."></textarea>
+            <button id="main-send" onclick="enviarMensagem()">Enviar para o Caetano 💖</button>
+        </div>
+    </div>
+
+    <div class="princesa-flutuante">
+        <img id="luisa-img" src="luisa_princesa.png">
+    </div>
+
+    <audio id="audio-vibe" loop></audio>
+
+    <script>
+        // Funções de interação (Amor, Saudação, Vibe, Trail, Chuva, Enviar)
+        let loveInterval;
+        let lovePercent = 0;
+        const lacoBtn = document.getElementById('laco-btn');
+        const loveCounter = document.getElementById('love-counter');
+
+        function startLove() {
+            loveCounter.style.opacity = "1";
+            loveInterval = setInterval(() => {
+                if (lovePercent < 1000000) {
+                    lovePercent += Math.floor(Math.random() * 5000) + 1000;
+                    if(lovePercent > 1000000) lovePercent = 1000000;
+                    loveCounter.innerText = `O Caetano te ama ${lovePercent.toLocaleString()}%`;
+                    lacoBtn.style.transform = `scale(${1 + (lovePercent / 2000000)})`;
+                }
+            }, 50);
+        }
+
+        function stopLove() {
+            clearInterval(loveInterval);
+            if(lovePercent >= 1000000) chuvaDeCoracoes();
+            lovePercent = 0;
+            lacoBtn.style.transform = "scale(1)";
+            loveCounter.style.opacity = "0";
+        }
+
+        function atualizarSaudacao() {
+            const hora = new Date().getHours();
+            let saudacaoTxt = (hora >= 5 && hora < 12) ? "Bom dia, minha bonequinha ☀️" : 
+                              (hora >= 12 && hora < 18) ? "Boa tarde, minha gatinha 🌸" : 
+                              "Boa noite, minha princesinha 🌙";
+            document.getElementById('saudacao').innerText = saudacaoTxt;
+        }
+        atualizarSaudacao();
+
+        function playVibe(type) {
+            const audio = document.getElementById('audio-vibe');
+            const links = { calm: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3", happy: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3", love: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" };
+            audio.src = links[type]; audio.volume = 0.3; audio.play().catch(() => {});
+        }
+
+        function trail(e) {
+            const x = e.clientX || (e.touches ? e.touches[0].clientX : 0);
+            const y = e.clientY || (e.touches ? e.touches[0].clientY : 0);
+            if(!x || !y) return;
+            const dot = document.createElement('div');
+            dot.innerHTML = '✨'; dot.style.position = 'absolute'; dot.style.left = x + 'px'; dot.style.top = y + 'px';
+            dot.style.pointerEvents = 'none'; dot.style.fontSize = '20px';
+            document.body.appendChild(dot);
+            dot.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(20px)' }], { duration: 800 }).onfinish = () => dot.remove();
+        }
+
+        function chuvaDeCoracoes() {
+            for (let i = 0; i < 35; i++) {
+                const heart = document.createElement('div');
+                heart.innerHTML = '💖'; heart.style.position = 'absolute'; heart.style.left = Math.random() * 100 + 'vw'; heart.style.top = '100vh';
+                document.body.appendChild(heart);
+                heart.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-110vh)' }], { duration: 2000 }).onfinish = () => heart.remove();
+            }
+        }
+
+        function enviarMensagem() {
+            const texto = document.getElementById('resposta').value;
+            if (!texto.trim()) return alert("Escreve algo para mim! 🌸");
+            chuvaDeCoracoes();
+            setTimeout(() => {
+                window.open(`https://api.whatsapp.com/send?phone=5566999572569&text=${encodeURIComponent('✨ Humor: ' + texto)}`, '_blank');
+            }, 1000);
+        }
+
+        setInterval(() => {
+            const el = document.createElement('div');
+            el.className = 'elemento-fofo'; el.innerText = '🌸';
+            el.style.left = Math.random() * 100 + 'vw';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 8000);
+        }, 450);
+    </script>
+</body>
+</html>
